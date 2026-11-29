@@ -666,34 +666,21 @@ initSignatureCompressor();
 // SCAN & UPLOAD FROM PHONE
 // ------------------------------------------
 
-async function handleScanUpload() {
 
+async function handleScanUpload() {
     elements.scanUploadBtn.disabled = true;
 
     setStatus('Generating QR code...', 'info');
-
     elements.scanUploadContent.hidden = true;
 
     try {
-
         const session = await startScanUpload((file) => {
             return loadSignature(file);
         });
 
-        const networkResponse = await fetch(
-            "http://localhost:3001/api/network-info"
-        );
-
-        if (!networkResponse.ok) {
-            throw new Error(
-                "Unable to detect laptop network address."
-            );
-        }
-
-        const networkInfo = await networkResponse.json();
-
+        // Generate the phone URL using the deployed website's origin.
         const phoneUrl =
-            `http://${networkInfo.address}:3000/scan-upload.html?session=${encodeURIComponent(session.sessionId)}`;
+            `${window.location.origin}/scan-upload.html?session=${encodeURIComponent(session.sessionId)}`;
 
         await QRCode.toCanvas(
             elements.scanQrCode,
@@ -707,8 +694,8 @@ async function handleScanUpload() {
         elements.scanUploadContent.hidden = false;
 
         setStatus(
-            "Scan this QR code using your phone.",
-            "info"
+            'Scan this QR code using your phone.',
+            'info'
         );
 
         const expiryTime = new Date(session.expiresAt);
@@ -717,16 +704,16 @@ async function handleScanUpload() {
             `Session expires at ${expiryTime.toLocaleTimeString()}`;
 
     } catch (error) {
-
-        console.error("Scan & Upload error:", error);
+        console.error('Scan & Upload error:', error);
 
         elements.scanUploadContent.hidden = true;
 
         setStatus(
-            error.message || "Could not create upload session.",
-            "error"
+            error.message || 'Could not create upload session.',
+            'error'
         );
 
+    } finally {
         elements.scanUploadBtn.disabled = false;
     }
 }
