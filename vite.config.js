@@ -36,6 +36,7 @@ const optionalPages = [
   'privacy-policy',
   'terms',
   '404',
+  'scan-upload',
 ];
 
 optionalPages.forEach((page) => {

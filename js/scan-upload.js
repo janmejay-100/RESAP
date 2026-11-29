@@ -1,9 +1,10 @@
 
 import { io } from "socket.io-client";
 
-// Automatically use the hostname through which RESAP is opened.
-// Example: http://192.168.1.5:3001
-const BACKEND_URL = `${window.location.protocol}//${window.location.hostname}:3001`;
+// Use the deployed backend URL in production.
+const BACKEND_URL =
+  import.meta.env.VITE_BACKEND_URL ||
+  "http://localhost:3001";
 
 export async function startScanUpload(onFilesReceived) {
   try {

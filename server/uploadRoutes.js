@@ -76,11 +76,7 @@ if (!uuidRegex.test(req.params.sessionId)) {
         const uuidRegex =
     /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-if (!uuidRegex.test(req.params.sessionId)) {
-    return res.status(400).json({
-        error: "Invalid session ID"
-    });
-}
+
         const session = getSession(req.params.sessionId);
 
         if (!session) {
@@ -293,7 +289,9 @@ const safePath = path.resolve(
 const relativePath = path.relative(baseDirectory, safePath);
 
 if (relativePath.startsWith("..") || path.isAbsolute(relativePath)) {
-    return res.status(403).send("Invalid file path");
+  releaseFileRetrieval(sessionId, filename);
+
+  return res.status(403).send("Invalid file path");
 }
       res.sendFile(safePath, async (error) => {
         if (error) {
