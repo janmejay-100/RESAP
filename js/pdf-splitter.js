@@ -582,6 +582,7 @@ function setupDragAndDrop() {
     }
   });
 }
+ //SCAN AND UPLOAD -------------------------
 async function setupScanUpload() {
   if (!el.scanUploadBtn) return;
 
@@ -598,18 +599,9 @@ async function setupScanUpload() {
         return loadPdf(file, true);
       });
 
-      const networkResponse = await fetch(
-        'http://localhost:3001/api/network-info'
-      );
-
-      if (!networkResponse.ok) {
-        throw new Error('Unable to detect laptop network address.');
-      }
-
-      const networkInfo = await networkResponse.json();
-
+      // Use the deployed RESAP website URL.
       const phoneUrl =
-        `http://${networkInfo.address}:3000/scan-upload.html?session=${encodeURIComponent(session.sessionId)}`;
+        `${window.location.origin}/scan-upload.html?session=${encodeURIComponent(session.sessionId)}`;
 
       await QRCode.toCanvas(el.scanQrCode, phoneUrl, {
         width: 220,
@@ -639,6 +631,7 @@ async function setupScanUpload() {
     }
   });
 }
+
 function initPdfSplitter() {
   if (!el.fileInput || !el.splitBtn) return;
 
