@@ -1,9 +1,7 @@
 // Backend URL configured through Vite environment variables.
 // Local development falls back to the laptop's local backend.
 
-const BACKEND_URL =
-  import.meta.env.VITE_BACKEND_URL ||
-  `${window.location.protocol}//${window.location.hostname}:3001`;
+const BACKEND_URL = import.meta.env.VITE_BACKEND_URL;
 
 const fileInput = document.getElementById("phoneFileInput");
 const uploadButton = document.getElementById("uploadFilesBtn");

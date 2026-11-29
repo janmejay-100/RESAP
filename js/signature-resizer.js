@@ -512,24 +512,16 @@ scanUploadBtn.addEventListener("click", async () => {
     scanUploadBtn.disabled = true;
 
     scanUploadStatus.textContent = "Generating QR code...";
-scanQrContainer.hidden = false;
+    scanQrContainer.hidden = false;
+
     try {
         const session = await startScanUpload((file) => {
             loadSignature(file);
         });
 
-        const networkResponse = await fetch(
-            "http://localhost:3001/api/network-info"
-        );
-
-        if (!networkResponse.ok) {
-            throw new Error("Unable to detect laptop network address.");
-        }
-
-        const networkInfo = await networkResponse.json();
-
+        // Generate QR code using the deployed Vercel website.
         const phoneUrl =
-            `http://${networkInfo.address}:3000/scan-upload.html?session=${encodeURIComponent(session.sessionId)}`;
+            `${window.location.origin}/scan-upload.html?session=${encodeURIComponent(session.sessionId)}`;
 
         await QRCode.toCanvas(scanQrCode, phoneUrl, {
             width: 220,
