@@ -150,26 +150,19 @@ function initSheetMaker() {
   el.generateBtn.addEventListener('click', generateSheet);
   el.resetBtn.addEventListener('click', resetSheetMaker);
   el.downloadBtn.addEventListener('click', downloadSheet);
-  scanUploadBtn.addEventListener("click", async () => {
-  try {
-    scanUploadStatus.textContent = "Generating QR code...";
 
+scanUploadBtn.addEventListener("click", async () => {
+  scanUploadBtn.disabled = true;
+  scanUploadStatus.textContent = "Generating QR code...";
+
+  try {
     const session = await startScanUpload((file) => {
-      loadSheetImage(file);
+      return loadSheetImage(file);
     });
 
-    const networkResponse = await fetch(
-      "http://localhost:3001/api/network-info"
-    );
-
-    if (!networkResponse.ok) {
-      throw new Error("Unable to detect laptop network address.");
-    }
-
-    const networkInfo = await networkResponse.json();
-
+    // Use the deployed RESAP website URL.
     const phoneUrl =
-      `http://${networkInfo.address}:3000/scan-upload.html?session=${encodeURIComponent(session.sessionId)}`;
+      `${window.location.origin}/scan-upload.html?session=${encodeURIComponent(session.sessionId)}`;
 
     await QRCode.toCanvas(scanQrCode, phoneUrl, {
       width: 220,
@@ -185,12 +178,16 @@ function initSheetMaker() {
       `Session expires at ${new Date(session.expiresAt).toLocaleTimeString()}`;
 
   } catch (error) {
-    console.error(error);
+    console.error("Scan upload error:", error);
 
     scanUploadStatus.textContent =
       error.message || "Unable to start phone upload.";
+
+  } finally {
+    scanUploadBtn.disabled = false;
   }
 });
+
 
   setStatus('', '');
 }
