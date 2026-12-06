@@ -681,46 +681,38 @@ function resetTool() {
 // SCAN & UPLOAD FROM PHONE
 // ==========================================
 
+
 async function handleScanUpload() {
     el.scanUploadBtn.disabled = true;
     el.scanQrContainer.hidden = true;
 
-   setScanUploadStatus('Generating QR code...', 'info');
+    setScanUploadStatus('Generating QR code...', 'info');
 
     try {
-       const session = await startScanUpload(async (file) => {
-    if (
-        file.type !== 'application/pdf' &&
-        !file.name.toLowerCase().endsWith('.pdf')
-    ) {
-        setScanUploadStatus('Please upload a PDF file only.', 'error');
-        throw new Error('Only PDF files are allowed.');
-    }
+        const session = await startScanUpload(async (file) => {
+            if (
+                file.type !== 'application/pdf' &&
+                !file.name.toLowerCase().endsWith('.pdf')
+            ) {
+                setScanUploadStatus('Please upload a PDF file only.', 'error');
+                throw new Error('Only PDF files are allowed.');
+            }
 
-    await handleFile(file);
+            await handleFile(file);
 
-    if (originalFile && pdfDocument) {
-        setScanUploadStatus('PDF uploaded successfully!', 'success');
-    } else {
-        setScanUploadStatus(
-            'Unable to read this PDF. It may be damaged or unsupported.',
-            'error'
-        );
-    }
-});
+            if (originalFile && pdfDocument) {
+                setScanUploadStatus('PDF uploaded successfully!', 'success');
+            } else {
+                setScanUploadStatus(
+                    'Unable to read this PDF. It may be damaged or unsupported.',
+                    'error'
+                );
+            }
+        });
 
-        const networkResponse = await fetch(
-            'http://localhost:3001/api/network-info'
-        );
-
-        if (!networkResponse.ok) {
-            throw new Error('Unable to detect laptop network address.');
-        }
-
-        const networkInfo = await networkResponse.json();
-
+        // Use the deployed RESAP website URL.
         const phoneUrl =
-            `http://${networkInfo.address}:3000/scan-upload.html?session=${encodeURIComponent(session.sessionId)}`;
+            `${window.location.origin}/scan-upload.html?session=${encodeURIComponent(session.sessionId)}`;
 
         await QRCode.toCanvas(
             el.scanQrCode,
@@ -733,10 +725,10 @@ async function handleScanUpload() {
 
         el.scanQrContainer.hidden = false;
 
-       setScanUploadStatus(
-    'Scan this QR code using your phone.',
-    'info'
-);
+        setScanUploadStatus(
+            'Scan this QR code using your phone.',
+            'info'
+        );
 
         el.scanExpiry.textContent =
             `Session expires at ${new Date(session.expiresAt).toLocaleTimeString()}`;
@@ -745,15 +737,17 @@ async function handleScanUpload() {
         console.error('PDF Scan Upload Error:', error);
 
         setScanUploadStatus(
-    error.message || 'Could not create upload session.',
-    'error'
-);
+            error.message || 'Could not create upload session.',
+            'error'
+        );
 
         el.scanQrContainer.hidden = true;
 
+    } finally {
         el.scanUploadBtn.disabled = false;
     }
 }
+
 // ==========================================
 // EVENT LISTENERS
 // ==========================================
