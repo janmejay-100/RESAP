@@ -596,9 +596,9 @@ const scanQrCode =
 const scanExpiry =
   document.getElementById("scanExpiry");
 
+
 scanUploadBtn.addEventListener("click", async () => {
   scanUploadBtn.disabled = true;
-
   scanUploadStatus.textContent = "Generating QR code...";
 
   try {
@@ -607,20 +607,9 @@ scanUploadBtn.addEventListener("click", async () => {
       return handleImage(file);
     });
 
-    // Detect the laptop's current network IP
-    const networkResponse = await fetch(
-      "http://localhost:3001/api/network-info"
-    );
-
-    if (!networkResponse.ok) {
-      throw new Error("Unable to detect laptop network address.");
-    }
-
-    const networkInfo = await networkResponse.json();
-
-    // Generate QR URL using the detected IP
+    // Use the deployed RESAP website URL
     const phoneUrl =
-      `http://${networkInfo.address}:3000/scan-upload.html?session=${encodeURIComponent(session.sessionId)}`;
+      `${window.location.origin}/scan-upload.html?session=${encodeURIComponent(session.sessionId)}`;
 
     console.log("Scan & Upload URL:", phoneUrl);
 
@@ -648,9 +637,10 @@ scanUploadBtn.addEventListener("click", async () => {
     console.error(error);
 
     scanUploadStatus.textContent =
-      error.message ||
-      "Could not create upload session.";
+      error.message || "Could not create upload session.";
 
+  } finally {
     scanUploadBtn.disabled = false;
   }
 });
+
