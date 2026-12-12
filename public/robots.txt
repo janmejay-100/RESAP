@@ -1,6 +1,6 @@
 User-agent: *
 Allow: /
-Sitemap: https://resap.app/sitemap.xml
+Sitemap: https://resap-lilac.vercel.app/sitemap.xml
 
 # Disallow admin or temp paths
 Disallow: /tmp/
